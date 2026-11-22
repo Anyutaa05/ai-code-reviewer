@@ -30,6 +30,10 @@ export default function HistoryPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-4 p-8">
       <h1 className="text-3xl font-bold">Історія перевірок</h1>
+            <a href="/compare" className="inline-block rounded-lg border px-4 py-2 text-sm">
+        Порівняти дві перевірки
+      </a>
+
 
       {loading && <p>Завантаження...</p>}
 

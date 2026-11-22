@@ -12,6 +12,8 @@ const severityColors: Record<string, string> = {
   Info: "bg-gray-100 text-gray-700",
 };
 
+const severities = ["Critical", "High", "Medium", "Low", "Info"];
+
 function ReviewDetails() {
   const supabase = createClient();
   const params = useParams<{ id: string }>();
@@ -19,6 +21,8 @@ function ReviewDetails() {
   const [issues, setIssues] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [severityFilter, setSeverityFilter] = useState("All");
+  const [categoryFilter, setCategoryFilter] = useState("All");
 
   useEffect(() => {
     async function load() {
@@ -46,6 +50,19 @@ function ReviewDetails() {
     load();
   }, [params.id]);
 
+  function exportJson() {
+    const payload = { review, issues };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `review-${review.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   if (loading) return <main className="p-8">Завантаження...</main>;
   if (notFound)
     return (
@@ -55,11 +72,34 @@ function ReviewDetails() {
       </main>
     );
 
+  const categories = Array.from(new Set(issues.map((i) => i.category)));
+  const filtered = issues.filter(
+    (i) =>
+      (severityFilter === "All" || i.severity === severityFilter) &&
+      (categoryFilter === "All" || i.category === categoryFilter)
+  );
+
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-8">
-      <a href="/history" className="text-sm text-gray-500 underline">
-        ← До історії
-      </a>
+      <div className="flex items-center justify-between print:hidden">
+        <a href="/history" className="text-sm text-gray-500 underline">
+          ← До історії
+        </a>
+        <div className="flex gap-2">
+          <button
+            onClick={exportJson}
+            className="rounded-lg border px-4 py-2 text-sm"
+          >
+            Експорт JSON
+          </button>
+          <button
+            onClick={() => window.print()}
+            className="rounded-lg border px-4 py-2 text-sm"
+          >
+            Зберегти PDF
+          </button>
+        </div>
+      </div>
 
       <h1 className="text-3xl font-bold">
         {review.title}{" "}
@@ -79,7 +119,7 @@ function ReviewDetails() {
         </div>
       </div>
 
-      <details className="rounded-xl border p-4">
+      <details className="rounded-xl border p-4 print:hidden">
         <summary className="cursor-pointer font-semibold">
           Перевірений код
         </summary>
@@ -88,9 +128,39 @@ function ReviewDetails() {
         </pre>
       </details>
 
-      <h2 className="text-xl font-bold">Знайдено проблем: {issues.length}</h2>
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="text-xl font-bold">
+          Проблеми: {filtered.length} з {issues.length}
+        </h2>
+        <div className="flex gap-2 print:hidden">
+          <select
+            value={severityFilter}
+            onChange={(e) => setSeverityFilter(e.target.value)}
+            className="rounded-lg border p-2 text-sm"
+          >
+            <option value="All">Усі severity</option>
+            {severities.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="rounded-lg border p-2 text-sm"
+          >
+            <option value="All">Усі категорії</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+      </div>
 
-      {issues.map((issue) => (
+      {filtered.length === 0 && (
+        <p className="text-gray-500">Немає проблем за цими фільтрами.</p>
+      )}
+
+      {filtered.map((issue) => (
         <div key={issue.id} className="space-y-2 rounded-xl border p-4">
           <div className="flex gap-2">
             <span
@@ -107,7 +177,7 @@ function ReviewDetails() {
           <h3 className="text-lg font-semibold">{issue.title}</h3>
           <p className="text-gray-700">{issue.explanation}</p>
           <p className="text-sm font-semibold">Suggested fix:</p>
-          <pre className="overflow-auto rounded-lg bg-gray-900 p-3 text-sm text-gray-100">
+          <pre className="overflow-auto whitespace-pre-wrap rounded-lg bg-gray-900 p-3 text-sm text-gray-100">
             {issue.suggested_fix}
           </pre>
         </div>
@@ -123,4 +193,3 @@ export default function ReviewDetailsPage() {
     </Suspense>
   );
 }
-

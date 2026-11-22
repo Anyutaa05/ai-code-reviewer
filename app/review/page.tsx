@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Editor from "@monaco-editor/react";
+import { createClient } from "@/lib/supabase/client";
+
 
 const severityColors: Record<string, string> = {
   Critical: "bg-red-100 text-red-700",
@@ -18,6 +20,48 @@ export default function ReviewPage() {
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState("");
 
+   const supabase = createClient();
+
+    async function saveReview(data: any) {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      throw new Error("Ти не залогінена. Увійди на /login і спробуй ще раз.");
+    }
+
+    const { data: review, error } = await supabase
+
+      .from("reviews")
+      .insert({
+        title: `${language} review`,
+        language,
+        code,
+        score: data.score,
+        summary: data.summary,
+      })
+      .select("id")
+      .single();
+
+    if (error || !review) {
+      throw new Error("Не вдалося зберегти: " + (error?.message ?? ""));
+    }
+
+    const issues = (data.issues ?? []).map((i: any) => ({
+      review_id: review.id,
+      severity: i.severity,
+      category: i.category,
+      title: i.title,
+      explanation: i.explanation,
+      suggested_fix: i.suggestedFix,
+    }));
+
+    if (issues.length > 0) {
+      const { error: issuesError } = await supabase
+        .from("issues")
+        .insert(issues);
+      if (issuesError) throw new Error(issuesError.message);
+    }
+  }
+
   async function handleReview() {
     setLoading(true);
     setError("");
@@ -31,12 +75,14 @@ export default function ReviewPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Помилка");
       setResult(data);
+      await saveReview(data);
     } catch (e: any) {
       setError(e.message);
     } finally {
       setLoading(false);
     }
   }
+
 
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-8">
@@ -109,6 +155,10 @@ export default function ReviewPage() {
           ))}
         </section>
       )}
+
+      <a href="/history" className="block text-sm text-gray-500 underline">
+        Історія перевірок →
+      </a>
 
     </main>
   );

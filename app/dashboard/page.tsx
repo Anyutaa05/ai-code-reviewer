@@ -24,6 +24,10 @@ export default function DashboardPage() {
       >
         + New Code Review
       </a>
+            <a href="/history" className="ml-3 inline-block rounded-lg border px-6 py-3">
+        Історія
+      </a>
+
     </main>
   );
 }

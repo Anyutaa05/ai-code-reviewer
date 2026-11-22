@@ -44,7 +44,12 @@ export default function HistoryPage() {
       )}
 
       {reviews.map((r) => (
-        <div key={r.id} className="flex items-center gap-4 rounded-xl border p-4">
+               <a
+          key={r.id}
+          href={`/history/${r.id}`}
+          className="flex items-center gap-4 rounded-xl border p-4 hover:bg-gray-50"
+        >
+
           <div className="text-3xl font-bold">{r.score ?? "—"}</div>
           <div className="flex-1">
             <p className="font-semibold">
@@ -58,7 +63,7 @@ export default function HistoryPage() {
               {new Date(r.created_at).toLocaleString("uk-UA")}
             </p>
           </div>
-        </div>
+       </a>
       ))}
 
       <a href="/dashboard" className="block text-sm text-gray-500 underline">

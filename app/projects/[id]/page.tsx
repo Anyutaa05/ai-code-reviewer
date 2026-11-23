@@ -175,7 +175,7 @@ function ProjectDetails() {
       {chrono.length > 1 && (
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="font-bold">Динаміка score</h2>
-          <div className="flex h-32 items-end gap-2">
+          <div className="flex h-36 items-end gap-2">
             {chrono.map((r) => (
               <div
                 key={r.id}
@@ -185,7 +185,9 @@ function ProjectDetails() {
                 <span className="text-xs text-slate-500">{r.score ?? "—"}</span>
                 <div
                   className={`w-full rounded-t ${barColor(r.score ?? 0)}`}
-                  style={{ height: `${Math.max(r.score ?? 0, 4)}%` }}
+                                    style={{
+                    height: `${Math.max(((r.score ?? 0) / 100) * 100, 4)}px`,
+                  }}
                 />
               </div>
             ))}

@@ -100,6 +100,10 @@ export default function DashboardPage() {
         <a href="/history" className="rounded-lg border px-6 py-3">
           Історія
         </a>
+                <a href="/teams" className="rounded-lg border px-6 py-3">
+          Команди
+        </a>
+
       </div>
 
       <section className="space-y-3">

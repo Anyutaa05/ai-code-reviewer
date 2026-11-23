@@ -31,6 +31,22 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+    async function handleForgot() {
+    setError("");
+    setMessage("");
+    if (!email.trim())
+      return setError("Введи email, на який надіслати лист.");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) setError(error.message);
+    else
+      setMessage(
+        "Якщо такий акаунт існує, ми надіслали лист із посиланням для скидання пароля."
+      );
+  }
+
+
   async function handleSubmit() {
     setError("");
     setMessage("");
@@ -62,7 +78,11 @@ export default function LoginPage() {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { full_name: fullName.trim() } },
+                options: {
+          data: { full_name: fullName.trim() },
+          emailRedirectTo: `${window.location.origin}/dashboard`,
+        },
+
       });
       if (error) throw error;
 
@@ -220,6 +240,16 @@ export default function LoginPage() {
               )}
             </div>
           )}
+
+                    {mode === "login" && (
+            <button
+              onClick={handleForgot}
+              className="text-sm text-indigo-600 hover:underline"
+            >
+              Забули пароль?
+            </button>
+          )}
+
 
           {error && (
             <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">

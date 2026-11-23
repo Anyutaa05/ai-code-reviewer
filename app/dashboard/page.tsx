@@ -166,6 +166,13 @@ export default function DashboardPage() {
           >
             Проєкти
           </Link>
+                    <Link
+            href="/compare"
+            className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold hover:bg-slate-50"
+          >
+            Порівняти
+          </Link>
+
         </div>
       </div>
 

@@ -46,6 +46,15 @@ export default function LoginPage() {
       );
   }
 
+    async function handleOAuth(provider: "github" | "google") {
+    setError("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/dashboard` },
+    });
+    if (error) setError(error.message);
+  }
+
 
   async function handleSubmit() {
     setError("");
@@ -175,6 +184,17 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-3">
+                      <button
+            onClick={() => handleOAuth("github")}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold hover:bg-slate-50"
+          >
+            Продовжити з GitHub
+          </button>
+          <div className="flex items-center gap-3 text-xs text-slate-400">
+            <div className="h-px flex-1 bg-slate-200" />
+            або
+            <div className="h-px flex-1 bg-slate-200" />
+          </div>
             {mode === "register" && (
               <input
                 value={fullName}

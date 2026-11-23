@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Code Reviewer
 
-## Getting Started
+Вебзастосунок для AI-аналізу коду: знаходить помилки, проблеми безпеки й
+якості, пропонує виправлення, зберігає історію та дозволяє працювати командою.
 
-First, run the development server:
+## Можливості
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Реєстрація, вхід (email і GitHub), скидання пароля
+- Code review: редактор Monaco, завантаження файлів, вибір мови
+- Звіт зі score, severity, категоріями та готовими виправленнями
+- Історія з пошуком, фільтрами, сортуванням і видаленням
+- Порівняння двох перевірок (що виправлено, що з'явилось)
+- Проєкти для групування перевірок і статистика якості
+- Команди: ролі (admin, developer, reviewer, viewer), код запрошення, чат
+- Профіль, налаштування, експорт звіту в JSON і PDF
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Стек
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Next.js (App Router), TypeScript, Tailwind CSS, Supabase (Postgres, Auth, RLS),
+Google Gemini API, Monaco Editor.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Запуск локально
 
-## Learn More
+1. Клонуй репозиторій і встанови залежності:
 
-To learn more about Next.js, take a look at the following resources:
+       npm install
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Створи файл `.env.local`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+       GEMINI_API_KEY=...
+       NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+       NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 
-## Deploy on Vercel
+3. Створи таблиці в Supabase (profiles, reviews, issues, projects, teams,
+   team_members, team_messages) та функції з SQL-скриптів проєкту.
+4. Запусти:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+       npm run dev
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   Відкрий http://localhost:3000.
+
+## Безпека
+
+- Доступ до даних обмежений політиками Row Level Security
+- API-ключ Gemini лишається на сервері
+- Маршрут `/api/review` доступний лише авторизованим користувачам і має ліміти
+
+## Демо-сценарій
+
+1. Зареєструватись і заповнити профіль
+2. Створити проєкт, запустити перевірку коду з помилками
+3. Виправити код, запустити ще раз
+4. Порівняти дві перевірки
+5. Створити команду, запросити учасника за кодом, написати в чат
+
+## Скріншоти
+
+Додай сюди скріншоти Dashboard, Review, звіту й команди.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -15,11 +16,21 @@ export default function RootLayout({
 }) {
   return (
     <html lang="uk">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
         <Suspense fallback={<div className="h-[57px] border-b bg-white" />}>
           <Navbar />
         </Suspense>
-        {children}
+        <div className="flex-1">{children}</div>
+        <footer className="border-t border-slate-200 px-6 py-6 text-center text-sm text-slate-400 print:hidden">
+          © AI Code Reviewer •{" "}
+          <Link href="/privacy" className="hover:underline">
+            Політика приватності
+          </Link>{" "}
+          •{" "}
+          <Link href="/terms" className="hover:underline">
+            Умови
+          </Link>
+        </footer>
       </body>
     </html>
   );

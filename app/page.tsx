@@ -193,9 +193,6 @@ def divide(a, b):
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 px-6 py-6 text-center text-sm text-slate-400">
-        © AI Code Reviewer
-      </footer>
     </main>
   );
 }

@@ -20,11 +20,19 @@ export default function TeamsPage() {
   const supabase = createClient();
   const router = useRouter();
   const [teams, setTeams] = useState<any[]>([]);
+  const [unread, setUnread] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+
+  async function loadUnread() {
+    const { data } = await supabase.rpc("get_unread_counts");
+    const map: Record<string, number> = {};
+    (data ?? []).forEach((r: any) => (map[r.team_id] = Number(r.unread)));
+    setUnread(map);
+  }
 
   useEffect(() => {
     async function load() {
@@ -38,9 +46,12 @@ export default function TeamsPage() {
         .select("role, teams(id, name, description)")
         .eq("user_id", u.user.id);
       setTeams((data ?? []).filter((m: any) => m.teams));
+      await loadUnread();
       setLoading(false);
     }
     load();
+    const timer = setInterval(loadUnread, 10000);
+    return () => clearInterval(timer);
   }, []);
 
   async function handleCreate() {
@@ -146,6 +157,11 @@ export default function TeamsPage() {
                 </p>
               )}
             </div>
+            {unread[m.teams.id] > 0 && (
+              <span className="rounded-full bg-red-500 px-2 py-1 text-xs font-bold text-white">
+                {unread[m.teams.id]}
+              </span>
+            )}
             <span
               className={`rounded px-2 py-1 text-xs font-medium ${
                 roleStyle[m.role] ?? roleStyle.viewer

@@ -19,6 +19,24 @@ export default function Navbar() {
   const router = useRouter();
   const [name, setName] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+    const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    if (!name) {
+      setUnread(0);
+      return;
+    }
+    async function loadUnread() {
+      const { data } = await supabase.rpc("get_unread_counts");
+      setUnread(
+        (data ?? []).reduce((s: number, r: any) => s + Number(r.unread), 0)
+      );
+    }
+    loadUnread();
+    const timer = setInterval(loadUnread, 10000);
+    return () => clearInterval(timer);
+  }, [name, pathname]);
+
 
   useEffect(() => {
     async function load() {
@@ -71,7 +89,13 @@ export default function Navbar() {
                       : "text-slate-600 hover:bg-slate-100"
                   }`}
                 >
-                  {l.label}
+                                    {l.label}
+                  {l.href === "/teams" && unread > 0 && (
+                    <span className="ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      {unread}
+                    </span>
+                  )}
+
                 </Link>
               );
             })}

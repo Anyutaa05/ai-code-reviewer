@@ -30,6 +30,7 @@ function TeamDetails() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("members");
   const [error, setError] = useState("");
+  const [unread, setUnread] = useState(0);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -74,6 +75,14 @@ function TeamDetails() {
   async function loadMessages() {
     const { data } = await supabase.rpc("get_team_messages", { t: teamId });
     setMessages(data ?? []);
+    await supabase.rpc("mark_team_read", { t: teamId });
+    setUnread(0);
+  }
+
+  async function loadUnread() {
+    const { data } = await supabase.rpc("get_unread_counts");
+    const row = (data ?? []).find((r: any) => r.team_id === teamId);
+    setUnread(Number(row?.unread ?? 0));
   }
 
   useEffect(() => {
@@ -84,6 +93,13 @@ function TeamDetails() {
     if (tab !== "chat") return;
     loadMessages();
     const timer = setInterval(loadMessages, 5000);
+    return () => clearInterval(timer);
+  }, [tab, teamId]);
+
+  useEffect(() => {
+    if (tab === "chat") return;
+    loadUnread();
+    const timer = setInterval(loadUnread, 10000);
     return () => clearInterval(timer);
   }, [tab, teamId]);
 
@@ -301,6 +317,11 @@ function TeamDetails() {
             }`}
           >
             {t.label}
+            {t.id === "chat" && unread > 0 && (
+              <span className="ml-2 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                {unread}
+              </span>
+            )}
           </button>
         ))}
       </div>
